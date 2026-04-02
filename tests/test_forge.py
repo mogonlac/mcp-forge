@@ -40,6 +40,16 @@ def test_whitecircle_base_url_default_us() -> None:
     assert "us.whitecircle.ai" in s._whitecircle_base_url()
 
 
+def test_whitecircle_policy_ids_parsed(monkeypatch: pytest.MonkeyPatch) -> None:
+    import server as s
+
+    monkeypatch.delenv("WHITECIRCLE_POLICIES", raising=False)
+    assert s._whitecircle_policy_ids() is None
+
+    monkeypatch.setenv("WHITECIRCLE_POLICIES", " prompt-injection , hacking ")
+    assert s._whitecircle_policy_ids() == ["prompt-injection", "hacking"]
+
+
 def test_enforce_whitecircle_skips_without_token() -> None:
     import server as s
 

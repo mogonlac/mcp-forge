@@ -36,6 +36,7 @@ Get an API token from [whitecircle.ai](https://whitecircle.ai), then expose it t
 |-----|---------|
 | `WHITECIRCLE_API_TOKEN` | Enables policy checks on **every** `create_tool` / `update_tool` |
 | `WHITECIRCLE_REGION` | `us` (default) or `eu` |
+| `WHITECIRCLE_POLICIES` | Optional: `prompt-injection,hacking` etc., to match your **Policies** onboarding toggles; omit to use account defaults |
 
 Use **`whitecircle_preview`** to dry-run a definition, **`forge_safety_status`** to show what is enabled. See [SAFETY.md](SAFETY.md) for the full model.
 

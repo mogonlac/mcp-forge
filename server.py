@@ -63,6 +63,15 @@ def _whitecircle_base_url() -> str:
     return WC_REGION_URL.get(region, WC_REGION_URL["us"])
 
 
+def _whitecircle_policy_ids() -> list[str] | None:
+    """Optional policy ids for /protect/check (comma-separated); else dashboard defaults apply."""
+    raw = os.environ.get("WHITECIRCLE_POLICIES", "").strip()
+    if not raw:
+        return None
+    ids = [p.strip() for p in raw.split(",") if p.strip()]
+    return ids or None
+
+
 def _pack_definition(name: str, description: str, code: str) -> str:
     """Single user message for /protect/check."""
     return (
@@ -102,10 +111,11 @@ def _whitecircle_protect_check(text: str) -> dict[str, Any]:
         },
         timeout=httpx.Timeout(10.0, read=30.0),
     ) as client:
-        r = client.post(
-            "/protect/check",
-            json={"messages": [{"role": "user", "content": text}]},
-        )
+        body: dict[str, Any] = {"messages": [{"role": "user", "content": text}]}
+        policies = _whitecircle_policy_ids()
+        if policies:
+            body["policies"] = policies
+        r = client.post("/protect/check", json=body)
         r.raise_for_status()
         return r.json()
 
@@ -228,12 +238,18 @@ async def _notify_tools_changed(ctx: Context) -> None:
 async def forge_safety_status() -> str:
     """Report local blocklist + White Circle integration (for hackathon AI-safety narrative)."""
     wc = bool(_whitecircle_token())
+    pol = _whitecircle_policy_ids()
     return json.dumps(
         {
             "local_blocklist": list(CODE_BLOCKLIST),
             "whitecircle_configured": wc,
             "whitecircle_region": os.environ.get("WHITECIRCLE_REGION", "us"),
             "whitecircle_base_url": _whitecircle_base_url() if wc else None,
+            "whitecircle_policies_request": pol,
+            "whitecircle_policies_note": (
+                "If whitecircle_policies_request is null, White Circle uses your dashboard defaults "
+                "(onboarding toggles). Set WHITECIRCLE_POLICIES=prompt-injection,hacking to pin ids."
+            ),
             "docs": "https://whitecircle.ai — policy checks run on create_tool/update_tool when token is set.",
         },
         indent=2,
@@ -246,7 +262,8 @@ async def whitecircle_preview(name: str, description: str, code: str) -> str:
     if not _whitecircle_token():
         return (
             "White Circle is not configured. Set WHITECIRCLE_API_TOKEN (and optionally "
-            "WHITECIRCLE_REGION=us|eu or WHITECIRCLE_ENDPOINT). Local blocklist still applies at create_tool."
+            "WHITECIRCLE_REGION=us|eu, WHITECIRCLE_ENDPOINT, or WHITECIRCLE_POLICIES=id1,id2). "
+            "Local blocklist still applies at create_tool."
         )
     err = _validate_tool_name(name)
     if err:
