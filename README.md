@@ -28,6 +28,17 @@ An MCP server that lets Cursor's agent create its own tools at runtime.
 
 3. Restart MCP / Cursor if needed, then use the meta-tools: `create_tool`, `list_tools`, `remove_tool`, `update_tool`.
 
+### White Circle (AI safety side quest)
+
+Get an API token from [whitecircle.ai](https://whitecircle.ai), then expose it to the MCP process (host env or wrapper script):
+
+| Env | Meaning |
+|-----|---------|
+| `WHITECIRCLE_API_TOKEN` | Enables policy checks on **every** `create_tool` / `update_tool` |
+| `WHITECIRCLE_REGION` | `us` (default) or `eu` |
+
+Use **`whitecircle_preview`** to dry-run a definition, **`forge_safety_status`** to show what is enabled. See [SAFETY.md](SAFETY.md) for the full model.
+
 ## Flow (GIF / screenshot)
 
 _Add a short screen recording or GIF here that shows:_
@@ -62,8 +73,10 @@ Dynamic code runs with normal Python `__builtins__` after a small string blockli
 - **`list_tools`** — List dynamic tools (name, description, parameters).
 - **`remove_tool`** — Unregister a dynamic tool.
 - **`update_tool`** — Patch description, parameters, and/or code in place.
+- **`forge_safety_status`** — Show local blocklist + whether White Circle is configured.
+- **`whitecircle_preview`** — Dry-run [White Circle](https://whitecircle.ai) policy check on a proposed tool.
 
-Reserved names: `create_tool`, `list_tools`, `remove_tool`, `update_tool` cannot be used for dynamic tools.
+Reserved names include all meta-tools above; they cannot be used for dynamic tools.
 
 ## Definition of done (checklist)
 
@@ -74,3 +87,6 @@ Reserved names: `create_tool`, `list_tools`, `remove_tool`, `update_tool` cannot
 - [x] `update_tool` replaces registration in place.
 - [x] Clear error strings for bad code, duplicates, and invalid parameters.
 - [x] README + `examples/demo.md`.
+- [x] Optional White Circle policy gate + `pytest` coverage for core validation.
+
+Run tests: `pip install -e ".[dev]" && pytest tests/`

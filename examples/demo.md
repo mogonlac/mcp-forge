@@ -2,6 +2,12 @@
 
 Use this with the MCP server connected in Cursor so the agent can call tools.
 
+## 0. White Circle (optional, for AI safety coin)
+
+1. Call **`forge_safety_status`** — note `whitecircle_configured`.
+2. With `WHITECIRCLE_API_TOKEN` set, call **`whitecircle_preview`** with a harmless tool, then try a clearly disallowed *definition* (per your org policies) and show the block + `internal_id`.
+3. Call **`create_tool`** and confirm the same policy gate runs automatically.
+
 ## 1. List dynamic tools (empty at first)
 
 Ask the agent to call **`list_tools`**. You should see `[]` or an empty JSON array.
